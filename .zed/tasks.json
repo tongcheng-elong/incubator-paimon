@@ -1,0 +1,30 @@
+[
+    {
+        "label": "git: fetch upstream",
+        "command": "git",
+        "args": ["fetch", "upstream"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "use_new_terminal": true
+    },
+    {
+        "label": "git: show incoming from upstream/main",
+        "command": "git",
+        "args": ["log", "--oneline", "HEAD..upstream/main"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "use_new_terminal": true
+    },
+    {
+        "label": "git: rebase onto upstream/master",
+        "command": "git",
+        "args": ["pull", "--rebase", "upstream", "master"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "use_new_terminal": true
+    },
+    {
+        "label": "git: rebase onto upstream/release-1.4",
+        "command": "git",
+        "args": ["pull", "--rebase", "upstream", "release-1.4"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "use_new_terminal": true
+    }
+]
