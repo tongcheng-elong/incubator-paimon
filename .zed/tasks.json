@@ -19,5 +19,36 @@
         "args": ["pull", "--rebase", "upstream", "master"],
         "cwd": "$ZED_WORKTREE_ROOT",
         "use_new_terminal": true
+    },
+    {
+        "label": "maven: format",
+        "command": "mvn",
+        "args": ["spotless:apply", "-f", "pom.xml"],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": false,
+        "reveal": "always",
+        "tags": ["maven"]
+    },
+    {
+        "label": "maven: clean install (fast, skip checks)",
+        "command": "mvn",
+        "args": [
+            "clean",
+            "install",
+            "-T",
+            "1C",
+            "-DskipTests",
+            "-Drat.skip=true",
+            "-Denforcer.skip=true",
+            "-Dmaven.gitcommitid.nativegit=true",
+            "-P",
+            "fast-build"
+        ],
+        "cwd": "$ZED_WORKTREE_ROOT",
+        // "use_new_terminal": true,
+        "allow_concurrent_runs": false,
+        "reveal": "always",
+        "tags": ["maven"]
     }
 ]
