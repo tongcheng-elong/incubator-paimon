@@ -1,0 +1,16 @@
+[[configurations]]
+id = "maven:test"
+name = "generate-sources"
+kind = "maven"
+command = "mvn"
+args = ["generate-sources", "-Pfast-build", "-T1C"]
+is-test = true
+params = { arguments = "-Pfast-build -T1C", executable = "mvn", projectDir = "", tasks = "generate-sources" }
+
+[[configurations]]
+id = "maven:package"
+name = "package [fast]"
+kind = "maven"
+command = "mvn"
+args = ["clean", "install", "-DskipTests", "-T1C", "-P", "fast-build,flink1"]
+params = { arguments = "-DskipTests -T1C -P fast-build,flink1", executable = "mvn", projectDir = "", tasks = "clean install" }
