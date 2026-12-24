@@ -23,6 +23,10 @@ import org.apache.paimon.catalog.Identifier;
 import org.apache.paimon.metrics.Histogram;
 import org.apache.paimon.metrics.MetricGroup;
 import org.apache.paimon.metrics.MetricRegistry;
+import org.apache.paimon.utils.SnapshotManager;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Metrics to measure a commit. */
 public class CommitMetrics {
@@ -35,6 +39,7 @@ public class CommitMetrics {
     public CommitMetrics(MetricRegistry registry, Identifier tableIdentifier) {
         this.metricGroup = registry.createTableMetricGroup(GROUP_NAME, tableIdentifier);
         registerGenericCommitMetrics();
+        registerSnapshotGapMetric();
     }
 
     @VisibleForTesting
@@ -140,5 +145,39 @@ public class CommitMetrics {
     public void reportCommit(CommitStats commitStats) {
         latestCommit = commitStats;
         durationHistogram.update(commitStats.getDuration());
+    }
+
+    public static final String SNAPSHOT_GAP = "snapshotGap";
+
+    private static final Logger LOG = LoggerFactory.getLogger(CommitMetrics.class);
+
+    private volatile long snapshotGap;
+
+    private void registerSnapshotGapMetric() {
+        metricGroup.gauge(SNAPSHOT_GAP, () -> snapshotGap);
+    }
+
+    public void reportSnapshotGap(long snapshotGap) {
+        this.snapshotGap = snapshotGap;
+    }
+
+    public void reportSnapshotGap(SnapshotManager snapshotManager) {
+        this.snapshotGap = computeSnapshotGap(snapshotManager);
+    }
+
+    private static long computeSnapshotGap(SnapshotManager snapshotManager) {
+        try {
+            Long earliestSnapshotId = snapshotManager.earliestSnapshotId();
+            Long latestSnapshotId = snapshotManager.latestSnapshotId();
+            if (earliestSnapshotId != null && latestSnapshotId != null) {
+                return Math.max(0L, latestSnapshotId - earliestSnapshotId);
+            }
+        } catch (Exception e) {
+            LOG.warn(
+                    "Failed to compute snapshot gap for {}",
+                    snapshotManager.snapshotDirectory(),
+                    e);
+        }
+        return 0L;
     }
 }
