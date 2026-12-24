@@ -525,6 +525,7 @@ public class FileStoreCommitImpl implements FileStoreCommit {
                         lastCommittedSnapshotId,
                         lastCommittedSchemaId);
         commitMetrics.reportCommit(commitStats);
+        commitMetrics.reportSnapshotGap(snapshotManager);
     }
 
     @Override
